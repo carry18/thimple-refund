@@ -8,7 +8,7 @@ export async function connect(){
  const {loginAndGotoWallet}=await import('./engine/lib/upload.mjs')
  const browser=await launch()
  try{
-  const page=await browser.newPage({viewport:{width:1600,height:1000}})
+  const page=await browser.newPage({viewport:null})
   await loginAndGotoWallet(page)
   return {browser,page}
  }catch(e){await browser.close();throw e}

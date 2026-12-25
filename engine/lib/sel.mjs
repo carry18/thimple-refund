@@ -83,7 +83,8 @@ export async function findLoc(scope, id, { timeout = 1200, state = 'visible' } =
   const e = entry(id);
   for (const [i, c] of (e.candidates || []).entries()) {
     if (c.by === 'pattern') continue;
-    const loc = toLocator(scope, c).first();
+    const all = toLocator(scope, c);
+    const loc = (state==='visible' ? all.filter({visible:true}) : all).first();
     const ok = await loc.waitFor({ state, timeout }).then(() => true).catch(() => false);
     if (!ok) continue;
     if (i > 0 && e.risk === 'write' && !(await gateOk(loc, e.gate))) continue;

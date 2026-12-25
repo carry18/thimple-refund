@@ -1,3 +1,4 @@
+import {layer,dismiss,action} from './dialog.mjs'
 // claim.mjs —— 境内差旅报销单的「固定动作」函数库
 // 约定：传入已登录的 Playwright Page；不登录、不关浏览器、**不点提交/流转**。
 // Agent 负责：先问、判断、对齐（全量名单/支付计划）、对不上时停下来问；函数负责可重复的操作。
@@ -106,7 +107,7 @@ export async function clearSubsidy(page, max = 12) {
 export async function addTraveler(page, { name, sid }) {
   await page.getByText('添加人员', { exact: true }).first().click({ timeout: 8000 });
   await page.waitForTimeout(1000);
-  const dlg = page.locator('.el-dialog:visible').filter({ hasText: '人员筛选' }).last();
+  const dlg = await layer(page,'.el-dialog',/人员筛选/);
   const input = dlg.locator('input[placeholder*="输入完整姓名或工号"]').first();
   await input.fill(String(sid)); await input.press('Enter'); await page.waitForTimeout(1800);
   const rows = dlg.locator('.el-table__body-wrapper tbody tr:visible');
@@ -118,7 +119,7 @@ export async function addTraveler(page, { name, sid }) {
   if (!hit) throw Error(`人员筛选按学号 ${sid} 未找到 ${name}`);
   await hit.locator('.el-checkbox__inner').click();
   await page.waitForTimeout(600);
-  await dlg.locator('button:visible').filter({ hasText: '确定' }).last().click({ timeout: 8000 });
+  await action(page,dlg,'确定');
   await page.waitForTimeout(1000);
   return true;
 }
@@ -130,12 +131,12 @@ export async function setItineraryReason(page, name, text, textareaIndex = 0) {
   if (await row.count() === 0) throw Error('行程表找不到 ' + name);
   await row.locator('button[title="修改行程详情与特殊情况说明"]').first().evaluate(b => b.click());
   await page.waitForTimeout(1200);
-  const dr = page.locator('.el-drawer:visible');
+  const dr = await layer(page,'.el-drawer');
   if (!(await dr.innerText()).includes(name)) throw Error('抽屉当前人员不是 ' + name);
   const tas = dr.locator('textarea:visible');
   await tas.nth(textareaIndex).fill(text);
   await page.waitForTimeout(300);
-  await dr.locator('button:visible').filter({ hasText: '确定' }).last().click({ timeout: 8000 });
+  await action(page,dr,'确定');
   await page.waitForTimeout(1000);
   return true;
 }
@@ -190,7 +191,7 @@ export async function uploadClaimAttachments(page, files) {
   await page.waitForTimeout(500);
   await page.getByText('上传附件', { exact: true }).first().click({ timeout: 8000 });
   await page.waitForTimeout(1000);
-  const dlg = page.locator('.el-dialog:visible').filter({ hasText: '电脑上传附件' }).last();
+  const dlg = await layer(page,'.el-dialog',/电脑上传附件/);
   const zones = await dlg.evaluate(d => [...d.querySelectorAll('input[type=file]')].map((inp, i) => {
     const up = inp.closest('.el-upload'); return { i, zone: up ? (up.innerText || '').replace(/\s+/g, ' ').slice(0, 60) : '' };
   }));
@@ -200,7 +201,7 @@ export async function uploadClaimAttachments(page, files) {
   await page.waitForTimeout(2500);
   const dt = await dlg.innerText();
   for (const f of files) if (!dt.includes(String(f).split('/').pop())) throw Error('上传列表没出现 ' + f);
-  await dlg.locator('button:visible').filter({ hasText: '确' }).last().click({ timeout: 8000 });
+  await action(page,dlg,'确定');
   await page.waitForTimeout(800);
   return true;
 }
@@ -213,10 +214,10 @@ export async function uploadClaimAttachments(page, files) {
 /** 打开某张发票的「发票明细及附件」抽屉（已开同票则直接返回） */
 export async function openInvoiceDrawer(page, invoiceNo) {
   let dr = page.locator('.el-drawer:visible').last();
+  if(await dr.count())dr=await layer(page,'.el-drawer');
   if (await dr.count() && (await dr.innerText()).includes(String(invoiceNo))) return dr;
   if (await dr.count()) {   // 别的票的抽屉还开着 → 先关
-    const close = dr.locator('button:visible').filter({ hasText: '关闭' }).last();
-    if (await close.count()) await close.click().catch(() => {});
+    if(!await dismiss(page,dr))throw Error('上一张票的附件抽屉仍打开');
     await page.waitForTimeout(400);
   }
   const tbl = page.locator('.el-table').filter({ hasText: '票据代码号码' }).filter({ hasText: '报销事项' }).first();
@@ -226,7 +227,7 @@ export async function openInvoiceDrawer(page, invoiceNo) {
   if (hit < 0) throw Error('票据信息里找不到发票号 ' + invoiceNo);
   await rows.nth(hit).locator('button').filter({ hasText: '附件' }).first().evaluate(b => b.click());
   await page.waitForTimeout(800);
-  dr = page.locator('.el-drawer:visible').last();
+  dr = await layer(page,'.el-drawer');
   if (!(await dr.innerText()).includes(String(invoiceNo))) throw Error('打开的附件抽屉不是 ' + invoiceNo);
   return dr;
 }
@@ -254,11 +255,14 @@ export async function attachInvoiceFile(page, invoiceNo, file, category = '其�
   const base = String(file).split('/').pop();
   let dr = await openInvoiceDrawer(page, invoiceNo);
   let names = await readInvoiceAttachmentNames(page, invoiceNo);
-  if (names.some(n => n && (n === base || n.includes(base)))) return { skipped: true, reason: 'already attached' };
+  if (names.some(n => n && (n === base || n.includes(base)))) {
+    if(!await dismiss(page,dr))throw Error('附件已存在，抽屉未关闭');
+    return { skipped: true, reason: 'already attached' };
+  }
 
   await dr.getByText('拖拽上传', { exact: true }).first().click();
   await page.waitForTimeout(800);
-  const dlg = page.locator('.el-dialog:visible').filter({ hasText: '拖拽上传附件' }).last();
+  const dlg = await layer(page,'.el-dialog',/拖拽上传附件/);
   await dlg.waitFor({ timeout: 5000 });
   const zones = await dlg.evaluate(d => [...d.querySelectorAll('input[type=file]')].map((inp, i) => {
     const up = inp.closest('.el-upload');
@@ -269,17 +273,14 @@ export async function attachInvoiceFile(page, invoiceNo, file, category = '其�
   await dlg.locator('input[type=file]').nth(hits[0].i).setInputFiles([file]);
   await page.waitForTimeout(1500);
   if (!(await dlg.innerText()).includes(base.slice(0, 20))) throw Error('上传列表中没出现：' + base);
-  await dlg.locator('button:visible').filter({ hasText: '确定' }).last().click();
+  await action(page,dlg,'确定');
   await page.waitForTimeout(500);
-  await dr.locator('button:visible').filter({ hasText: '保存并关闭' }).last().click();
+  await action(page,dr,'保存并关闭');
   await page.waitForTimeout(1200);
 
   names = await readInvoiceAttachmentNames(page, invoiceNo);     // 重新读回验证
   const count = names.filter(n => n && (n === base || n.includes(base))).length;
   if (count !== 1) throw Error(`保存后回读 ${base} 条数=${count}（应为 1）`);
-  const dr2 = page.locator('.el-drawer:visible').last();
-  const close = dr2.locator('button:visible').filter({ hasText: '关闭' }).last();
-  if (await close.count()) await close.click().catch(() => {});
-  await page.waitForTimeout(300);
+  if(!await dismiss(page,await layer(page,'.el-drawer')))throw Error('附件抽屉未关闭')
   return { skipped: false, count };
 }

@@ -1,6 +1,6 @@
 ---
 name: thimple-refund
-version: 1.6.0
+version: 1.6.1
 description: 清华大学社会实践票据本地预检、实名行程人核对、清华网上报销票夹验真与附件上传、境内差旅报销草稿填写和决算。支持 Apple 芯片 Mac 及 Windows x64，使用随包运行时。Use for THimple Refund and Tsinghua travel reimbursement.
 ---
 
@@ -15,7 +15,7 @@ description: 清华大学社会实践票据本地预检、实名行程人核对�
 - macOS Apple 芯片（含 Rosetta 下 sysctl -n hw.optional.arm64 输出 1）使用 ./runtime/darwin-arm64/node。若解压丢失执行位，只为该文件补 chmod u+x。
 - Windows x64 使用 .\runtime\win32-x64\node.exe，PowerShell 用调用运算符 & 及带引号的路径。不要用 bash。
 - 找不到本平台运行时，先检查是否装错单平台包或做过清理。建议恢复同版通用包或正确平台包。不要删除用户原有安装或数据。
-- 首次调用执行 NODE skill.mjs doctor 检查依赖和账号配置。实际访问学校系统需要网络和 Edge 或 Chrome。仅本地预检不需要安装浏览器。
+- 首次调用执行 NODE skill.mjs doctor 检查依赖和账号配置。实际访问学校系统需要网络，优先 Chrome，启动失败再尝试 Edge 或本机 Chromium。浏览器视口跟随窗口。弹窗和抽屉由 engine/lib/dialog.mjs 自动适配，使用 layer、action、dismiss 处理当前顶层，禁止强制穿透遮罩或把确认当关闭。仅本地预检不需要安装浏览器。
 - 默认保留两个平台。仅当用户表示希望节省安装空间时运行 NODE skill.mjs space 报告可释放大小。仅在用户明确授权移除另一平台后运行 NODE skill.mjs prune --confirmed。该命令只清理清单匹配的异平台 Node 与原生依赖。保留原始 ZIP 可恢复另一平台。不要自行清理。
 - 不输出或读取账号密码。首次检测会在用户主目录 .thimple-refund/.env 创建空白配置。联网操作若未配置，会弹出本机系统输入框，由本人填写，明文保存，取消可改为在校方页面手动登录。更换账号执行 NODE skill.mjs configure，明确要求清除时执行 NODE skill.mjs clear。仅检查本地材料时不弹窗。不要让用户把密码发到对话中。
 - 只验证登录时执行 NODE skill.mjs wallet，进入票夹即关闭，无需任何材料，不调用上传。

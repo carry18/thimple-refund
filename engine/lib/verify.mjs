@@ -1,3 +1,4 @@
+import {layer,dismiss} from './dialog.mjs'
 // 页面内核对：在同一浏览器会话里打开某张票的「明细及附件」，与本地 PDF 比对
 // 供 upload-batch 上传后直接核对，避免每票重启浏览器 + 重新登录
 import { parseInvoicePdf } from './invoice-pdf.mjs';
@@ -28,7 +29,7 @@ function readDrawerState(page) {
   const drawerCss = cssCandidates('drawer.body')[0];
   const mk = marks();
   return page.evaluate(({ drawerCss, mk }) => {
-    const drawer = document.querySelector(drawerCss);
+    const drawer = [...document.querySelectorAll(drawerCss)].find(e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible');
     if (!drawer) return null;
     const tables = [...drawer.querySelectorAll('table')];
     const text = (drawer.innerText || '').replace(/\s+/g, ' ');
@@ -110,37 +111,11 @@ export async function readDrawer(page, invoiceNo, { kind = '', retries = 20, del
   return state;
 }
 
-/** 关闭「明细及附件」抽屉，回到列表。
- *  只点 footer 里可见的「关闭」（放弃修改，不保存），因为核对阶段是只读的。
- *  注意：关闭按钮在 .drawer-footer，不在 .drawer-body；必须按可见性过滤，
- *  否则 .last() 会命中隐藏抽屉里的同名按钮，白等默认 30s 并把后面的点击全堵死。 */
 export async function closeDrawer(page) {
-  const openDrawers = () => page.locator(cssCandidates('drawer.any')[0]).count();
-  if (!(await openDrawers())) return true;
-
-  const closeBtn = await findLoc(page, 'drawer.footerClose', { timeout: 1500 });
-
-  if (closeBtn) {
-    try {
-      await closeBtn.loc.click({ timeout: 5000 });
-    } catch {
-      // 被遮罩/动画挡住时按坐标点，实测同样能关
-      const box = await closeBtn.loc.boundingBox().catch(() => null);
-      if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2).catch(() => {});
-    }
-  }
-  await page.waitForTimeout(500);
-
-  if (await openDrawers()) {
-    await page.keyboard.press('Escape').catch(() => {});
-    await page.waitForTimeout(400);
-  }
-  if (await openDrawers()) {
-    await page.locator(cssCandidates('drawer.xClose')[0]).first()
-      .click({ timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(400);
-  }
-  return (await openDrawers()) === 0;
+  if (!await page.locator('.el-drawer:visible').count()) return true
+  const box=await layer(page,'.el-drawer',null,750)
+  if(!await dismiss(page,box))throw Error('未找到安全关闭抽屉的按钮')
+  return true
 }
 
 /** 对单张票做核对，返回结构化结果 */

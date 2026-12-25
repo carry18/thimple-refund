@@ -1,3 +1,4 @@
+import {installDialogs,uploadLayer,action,layer} from './dialog.mjs'
 import {tryLogin} from '../../login.mjs'
 // 报销投送 · 可复用函数库（技能版）
 // 状态文件（.env / auth.json / 截图）由 WSBX_STATE_DIR 指定，默认当前工作目录。
@@ -41,6 +42,7 @@ export async function waitLoginOrApp(page, timeout = 90_000) {
 
 /** 打开 wsbx，必要时登录，点侧栏进入「我的票夹」(/wsyy/fpgl) */
 export async function loginAndGotoWallet(page) {
+  await installDialogs(page)
   await page.goto(WSBX_MAP, { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
   // SSO 跳转可能延迟数秒才发生，不能用「URL 稳定」判断，只能等 UI 特征
@@ -136,7 +138,7 @@ export async function uploadAttachments(page, invoiceNo, category, files) {
     if (!link) throw new Error(`找不到「明细及附件」入口（票号 ${invoiceNo}；页面可能改版，请运行 node probe.mjs 自检）`);
     await link.loc.click();
     await sleep(2000);
-    return page.locator(drawerCss).last();
+    return (await layer(page,'.el-drawer')).locator(drawerCss).filter({visible:true}).first();
   };
   const rowCount = (drawer) => drawer.locator('tr').evaluateAll((els) =>
     els.filter((e) => /预览/.test(e.innerText || '')).length);
@@ -152,7 +154,8 @@ export async function uploadAttachments(page, invoiceNo, category, files) {
 
     // 上传区名称随票种变化：铁路票是「明细清单」，住宿票是「住宿费水单」。按别名解析（selectors.json zoneAliases）。
     const wanted = loadSelectors().zoneAliases?.[category] || [category];
-    const zones = page.locator(cssCandidates('upload.zones')[0]);
+    const modal=await uploadLayer(page);
+    const zones = modal.locator(cssCandidates('upload.zones')[0]).filter({visible:true});
     const zoneList = await zones.evaluateAll((els) => els.map((e) => (e.innerText || '').replace(/\s+/g, ' ')));
     let zoneIndex = -1;
     for (const name of wanted) {
@@ -188,15 +191,14 @@ export async function uploadAttachments(page, invoiceNo, category, files) {
     }
 
     // 「确定」提交；「关闭」会丢弃暂存文件。确定是写操作，须过 selectors.json 的语义门
-    const modal = page.locator(cssCandidates('upload.dialog')[0]).last();
+
     const confirm = await findLoc(modal, 'upload.confirm', { timeout: 4000 });
     if (!confirm) throw new Error('上传弹窗找不到「确定」按钮（页面可能改版，请运行 node probe.mjs 自检）');
-    await confirm.loc.click();
+    await action(page,modal,'确定');
     await sleep(2500);
 
     // 关抽屉再重开（抽屉遮罩会拦截点击），用行数校验
-    await page.locator(cssCandidates('drawer.wrapper')[0]).last()
-      .locator('button:visible').filter({ hasText: '关闭' }).first().click();
+    await closeDrawer(page)
     await sleep(1500);
     drawer = await openDrawer();
     const after = await rowCount(drawer);

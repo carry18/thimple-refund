@@ -1,3 +1,4 @@
+import {layer,action} from './dialog.mjs'
 // claim-jump.mjs —— 票夹勾选完成后的「跳转报销」固定动作
 // 前提：调用方已经用 selectWalletBatch(page, batch, {apply:true}) 勾好本批票（回读一致）。
 // 本函数不点最终「提交」；只是把弹窗里的 报销类型/下一级流转人 都选好并点「跳转报销」生成单据。
@@ -7,7 +8,7 @@ export async function jumpToReimburse(page, { invoiceNos, reportType = '境内�
   if (!set.size) throw Error('invoiceNos 为空');
 
   await page.locator('button:visible').filter({ hasText: '跳转报销' }).first().click();
-  const dlg = page.locator('.el-dialog:visible').filter({ hasText: '报销类型' }).last();
+  const dlg = await layer(page,'.el-dialog',/报销类型/);
   await dlg.waitFor({ timeout: 8000 });
 
   // ① 弹窗票号集合 == 本批集合
@@ -35,7 +36,7 @@ export async function jumpToReimburse(page, { invoiceNos, reportType = '境内�
   }
 
   // ④ 点弹窗里的「跳转报销」
-  await dlg.locator('button').filter({ hasText: '跳转报销' }).last().click({ timeout: 8000 });
+  await action(page,dlg,'跳转报销');
   await page.waitForTimeout(3000);
   return { url: page.url(), title: await page.title(), bodyHead: (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300) };
 }

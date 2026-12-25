@@ -127,7 +127,7 @@ console.log('\n════════ 2. 逐人上传与核对（同一会话�
 const allow=JSON.parse(readFileSync(resolve(OUT,'approved.json'),'utf8'));
 if(invoices.length!==allow.length||invoices.some(r=>!allow.includes(String(r.invoice?.发票号)))) throw Error('清单发生变化，请重新预检');
 const browser = await import('../browser.mjs').then(m=>m.launch());
-const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
+const page = await (await browser.newContext({ viewport: null })).newPage();
 const report = [];
 try {
   await loginAndGotoWallet(page);
