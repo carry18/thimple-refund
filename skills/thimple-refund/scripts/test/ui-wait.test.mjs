@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {stableRead,retryLookup,LookupPending} from '../lib/ui-wait.mjs';
+const delays=[],page={waitForTimeout:async ms=>delays.push(ms)};
+let calls=0;
+await assert.rejects(retryLookup(page,async()=>{calls++;throw new LookupPending('总数不符')}),/三次/);
+assert.equal(calls,3);
+assert.deepEqual(delays,[400,800]);
+calls=0;
+await assert.rejects(retryLookup(page,async()=>{calls++;throw Error('多页')}),/多页/);
+assert.equal(calls,1);
+calls=0;
+const value=await stableRead(page,async()=>++calls===1?['旧']:['新'],{quiet:0});
+assert.equal(calls,4);
+assert.deepEqual(value,['新']);
+console.log('稳定采样、退避上限、不可重试异常通过');

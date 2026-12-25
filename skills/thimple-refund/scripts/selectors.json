@@ -1,0 +1,627 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "说明": "页面定位与判定原文的唯一事实来源。脚本只引用条目 id；页面改版时先跑 node probe.mjs 自检，fallback 命中会自动写回本文件并记录到 输出/selector-changelog.jsonl。risk=write 的条目采用非首选候选前必须通过 gate 语义门。",
+  "entries": {
+    "sso.user": {
+      "desc": "统一认证·用户名框",
+      "risk": "write",
+      "candidates": [
+        {
+          "by": "css",
+          "value": "#i_user"
+        },
+        {
+          "by": "css",
+          "value": "input[type='text']:visible"
+        },
+        {
+          "by": "css",
+          "value": "input[name='username']"
+        }
+      ],
+      "gate": {
+        "ancestor": "body",
+        "contains": "登录"
+      }
+    },
+    "sso.pass": {
+      "desc": "统一认证·密码框",
+      "risk": "write",
+      "candidates": [
+        {
+          "by": "css",
+          "value": "#i_pass"
+        },
+        {
+          "by": "css",
+          "value": "input[type='password']"
+        }
+      ],
+      "gate": {
+        "ancestor": "body",
+        "contains": "登录"
+      }
+    },
+    "sso.tab": {
+      "desc": "统一认证·用户密码登录页签",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "text",
+          "value": "用户密码登录"
+        },
+        {
+          "by": "text",
+          "value": "密码登录"
+        }
+      ]
+    },
+    "sso.submit": {
+      "desc": "统一认证·登录按钮",
+      "risk": "write",
+      "candidates": [
+        {
+          "by": "css",
+          "value": "a.btn-primary:has-text('登录')"
+        },
+        {
+          "by": "css",
+          "value": "button:has-text('登录')"
+        },
+        {
+          "by": "css",
+          "value": "a:has-text('登录')"
+        }
+      ],
+      "gate": {
+        "ancestor": "body",
+        "contains": "登录"
+      }
+    },
+    "wallet.menu": {
+      "desc": "侧栏·我的票夹入口",
+      "risk": "read",
+      "menuText": "我的票夹",
+      "candidates": [
+        {
+          "by": "text",
+          "value": "我的票夹"
+        },
+        {
+          "by": "css",
+          "value": "span.menu-span",
+          "hasText": "我的票夹"
+        }
+      ]
+    },
+    "wallet.loadingMask": {
+      "desc": "首屏加载遮罩",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-loading-mask"
+        }
+      ]
+    },
+    "wallet.table": {
+      "desc": "票夹列表表格",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-table"
+        },
+        {
+          "by": "css",
+          "value": "table"
+        }
+      ]
+    },
+    "wallet.pager": {
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-pagination:visible"
+        }
+      ]
+    },
+    "wallet.mainRows": {
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ":scope > .el-table__body-wrapper tbody tr"
+        }
+      ]
+    },
+    "wallet.leftRows": {
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ":scope > .el-table__fixed .el-table__fixed-body-wrapper tbody tr"
+        }
+      ]
+    },
+    "wallet.checkbox": {
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": "input[type=checkbox]"
+        }
+      ]
+    },
+    "wallet.fixedRows": {
+      "desc": "票夹右侧固定操作列的行",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-table__fixed-right tr"
+        },
+        {
+          "by": "css",
+          "value": ".el-table__body tr"
+        },
+        {
+          "by": "css",
+          "value": ".el-table tr"
+        }
+      ]
+    },
+    "drawer.openLink": {
+      "desc": "行内「明细及附件」链接",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": "span:visible",
+          "hasText": "明细及附件"
+        },
+        {
+          "by": "text",
+          "value": "明细及附件"
+        }
+      ]
+    },
+    "drawer.any": {
+      "desc": "任意可见抽屉",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-drawer:visible"
+        }
+      ]
+    },
+    "drawer.wrapper": {
+      "desc": "抽屉外层（关闭按钮容器）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-drawer__wrapper:visible"
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer:visible"
+        }
+      ]
+    },
+    "drawer.body": {
+      "desc": "抽屉主体",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".drawer-body"
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer__body"
+        }
+      ]
+    },
+    "drawer.footerClose": {
+      "desc": "抽屉底部「关闭」（只读核对用，不保存）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-drawer:visible .drawer-footer button",
+          "hasText": "关闭"
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer:visible .drawer-footer button",
+          "hasText": "关 闭"
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer:visible button",
+          "hasText": "关闭"
+        }
+      ]
+    },
+    "drawer.xClose": {
+      "desc": "抽屉右上角 ×",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-drawer:visible .el-drawer__close-btn"
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer:visible .el-dialog__close"
+        }
+      ]
+    },
+    "drawer.save": {
+      "desc": "抽屉「保存」（补录提交，写操作）",
+      "risk": "write",
+      "gate": {
+        "ancestor": ".el-drawer",
+        "contains": "发票号"
+      },
+      "candidates": [
+        {
+          "by": "role",
+          "role": "button",
+          "value": "保存"
+        },
+        {
+          "by": "text",
+          "value": "保存",
+          "exact": true
+        },
+        {
+          "by": "css",
+          "value": ".el-drawer:visible button",
+          "hasText": "保存"
+        }
+      ]
+    },
+    "drawer.attachDelete": {
+      "desc": "附件行删除按钮",
+      "risk": "write",
+      "gate": {
+        "ancestor": ".el-drawer",
+        "contains": "附件"
+      },
+      "candidates": [
+        {
+          "by": "css",
+          "value": "button.fq-icon-delete:visible"
+        },
+        {
+          "by": "css",
+          "value": "button[class*='delete']:visible"
+        }
+      ]
+    },
+    "upload.opener": {
+      "desc": "票夹页「点击开始」上传入口",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "text",
+          "value": "点击开始"
+        },
+        {
+          "by": "text",
+          "value": "上传发票"
+        },
+        {
+          "by": "text",
+          "value": "开始上传"
+        }
+      ]
+    },
+    "upload.dialog": {
+      "desc": "文件上传识别弹窗",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-dialog:visible"
+        },
+        {
+          "by": "css",
+          "value": ".el-overlay:visible .el-dialog"
+        },
+        {
+          "by": "css",
+          "value": "[role='dialog']:visible"
+        }
+      ]
+    },
+    "upload.fileInput": {
+      "desc": "弹窗内文件选择 input",
+      "risk": "write",
+      "gate": {
+        "ancestor": ".el-dialog",
+        "contains": "上传"
+      },
+      "candidates": [
+        {
+          "by": "css",
+          "value": "input[type=file]"
+        },
+        {
+          "by": "css",
+          "value": "input[type='file']"
+        },
+        {
+          "by": "css",
+          "value": "input[accept]"
+        }
+      ]
+    },
+    "upload.confirm": {
+      "desc": "弹窗「确定」（提交入库，写操作）",
+      "risk": "write",
+      "gate": {
+        "ancestor": ".el-dialog",
+        "contains": "上传"
+      },
+      "candidates": [
+        {
+          "by": "role",
+          "role": "button",
+          "value": "确定"
+        },
+        {
+          "by": "text",
+          "value": "确定",
+          "exact": true
+        },
+        {
+          "by": "css",
+          "value": "button:visible",
+          "hasText": "确定"
+        }
+      ]
+    },
+    "upload.dialogClose": {
+      "desc": "弹窗「关闭」按钮",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-dialog:visible button",
+          "hasText": "关 闭"
+        },
+        {
+          "by": "css",
+          "value": ".el-dialog:visible button",
+          "hasText": "关闭"
+        },
+        {
+          "by": "css",
+          "value": "[role='dialog']:visible button",
+          "hasText": "关闭"
+        }
+      ]
+    },
+    "upload.dragEntry": {
+      "desc": "抽屉内「拖拽上传」入口",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "text",
+          "value": "拖拽上传"
+        },
+        {
+          "by": "text",
+          "value": "点击上传"
+        },
+        {
+          "by": "css",
+          "value": ".el-upload-dragger"
+        }
+      ]
+    },
+    "upload.zones": {
+      "desc": "附件分类上传区容器",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".upload-container"
+        },
+        {
+          "by": "css",
+          "value": ".el-upload"
+        }
+      ]
+    },
+    "upload.dragger": {
+      "desc": "上传区拖拽点",
+      "risk": "write",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-upload-dragger"
+        },
+        {
+          "by": "css",
+          "value": ".el-upload"
+        }
+      ],
+      "gate": {
+        "ancestor": ".el-dialog, .el-drawer",
+        "contains": "上传"
+      }
+    },
+    "toast": {
+      "desc": "全局提示（el-message / el-notification）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-message:visible, .el-notification:visible"
+        },
+        {
+          "by": "css",
+          "value": ".el-message, .el-notification"
+        }
+      ]
+    },
+    "msgbox.confirm": {
+      "desc": "确认消息框「确定」",
+      "risk": "write",
+      "candidates": [
+        {
+          "by": "css",
+          "value": ".el-message-box:visible button, .el-dialog:visible button",
+          "hasText": "确定"
+        },
+        {
+          "by": "role",
+          "role": "button",
+          "value": "确定"
+        }
+      ],
+      "gate": {
+        "ancestor": ".el-message-box, .el-dialog",
+        "contains": "确定"
+      }
+    },
+    "verdict.fail": {
+      "desc": "验真失败类提示（任一命中即进入失败分支）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "验真失败|校验不通过|识别失败|上传失败|纳税人识别号有误|请换开发票|抬头有误|重复|已存在|已被占用|已被使用|已使用|已被报销|已在其他|已上传过|已录入|占用|超过.*查验次数|文件解析失败|解析失败|多张票据|只能上传一张"
+        }
+      ]
+    },
+    "verdict.busy": {
+      "desc": "验真进行中提示（命中则继续等待）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "验真中|识别中|上传中|请稍等|处理中|还未上传识别完成|校验中"
+        }
+      ]
+    },
+    "verdict.pass": {
+      "desc": "验真通过提示",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "上传成功|已获取源文件|验真成功|验真通过|识别成功"
+        }
+      ]
+    },
+    "verdict.occupied": {
+      "desc": "被占用原文（提取票号与单据号）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "票据\\s*[【(]?\\s*(\\d{10,25})\\s*[】)]?\\s*已录入在\\s*【?([^】]*?)】?\\s*中[，,]\\s*被单据\\s*【?([^】\\s]*?)】?\\s*占用"
+        }
+      ]
+    },
+    "verdict.parseMark": {
+      "desc": "解析失败标记（非本票也判失败）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "解析失败"
+        }
+      ]
+    },
+    "verdict.parseError": {
+      "desc": "解析失败 error 原文",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "error\\s*[:：]?\\s*\\S*(解析失败|失败)",
+          "flags": "i"
+        }
+      ]
+    },
+    "verdict.rejectedReason": {
+      "desc": "验真失败括号内原因",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "验真失败[（(]([^）)]{2,60})[）)]"
+        }
+      ]
+    },
+    "verdict.rejectedDup": {
+      "desc": "重复/占用类兜底原因",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "pattern",
+          "value": "(已被占用|已被使用|已使用|已录入|已存在|重复)"
+        }
+      ]
+    },
+    "upload.cancel": {
+      "desc": "上传弹窗「取消」（关闭弹窗，不提交）",
+      "risk": "read",
+      "candidates": [
+        {
+          "by": "role",
+          "role": "button",
+          "value": "取消"
+        },
+        {
+          "by": "css",
+          "value": ".el-dialog:visible button",
+          "hasText": "取消"
+        },
+        {
+          "by": "css",
+          "value": ".el-dialog:visible .el-dialog__headerbtn"
+        },
+        {
+          "by": "css",
+          "value": ".el-dialog__headerbtn"
+        }
+      ]
+    }
+  },
+  "marks": {
+    "drawerTableBody": "el-table__body",
+    "drawerTableHeader": "el-table__header"
+  },
+  "zoneAliases": {
+    "明细清单": [
+      "明细清单",
+      "住宿费水单",
+      "住宿水单",
+      "水单"
+    ],
+    "住宿费水单": [
+      "住宿费水单",
+      "住宿水单",
+      "明细清单"
+    ],
+    "通知": [
+      "通知"
+    ],
+    "审批表": [
+      "审批表"
+    ],
+    "其他": [
+      "其他"
+    ]
+  }
+}

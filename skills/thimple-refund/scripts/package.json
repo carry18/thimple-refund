@@ -1,0 +1,16 @@
+{
+  "name": "thimple-refund",
+  "version": "1.8.1",
+  "private": true,
+  "type": "module",
+  "description": "票据投送：预检、批量上传、验真判定、入库核对、行程人核对；页面结构自检与选择器自愈",
+  "scripts": {
+    "test:pages": "node test/traveler-page.test.mjs && node test/claim-actions-page.test.mjs && node test/corporate-payee-page.test.mjs",
+    "doctor": "node doctor.mjs",
+    "probe": "node probe.mjs",
+    "test": "node test/offline.test.mjs && node test/status-travelers.test.mjs && node test/reconcile.test.mjs && node test/corporate-bank.test.mjs && node test/ui-wait.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.64.1"
+  }
+}
