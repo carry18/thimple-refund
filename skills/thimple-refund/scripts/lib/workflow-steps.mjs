@@ -265,6 +265,7 @@ export function makeSteps(launch=launchSavedSession){
       const o=x.config,docNo=x.s.docNo,p=await get(x),pay=plan(x);
       need(pay&&Array.isArray(pay.对私)&&Array.isArray(pay.对公),'缺支付计划');
       checkFormPair(o);
+      need(!o.settlement.preview,'决算预览不能直接上传，请核实经费项目');
       if(o.settlement.expenses&&existsSync(o.settlement.file)){
         need(x.s.settlementPath===o.settlement.file&&x.s.settlementSpec===digest(o.settlement),'决算明细变化或目标已存在，禁止覆盖');
       }

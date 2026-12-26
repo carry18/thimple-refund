@@ -1,5 +1,6 @@
 """TWF0103 delivery rules. Only call on a new copy of the official template."""
 from io import BytesIO
+from travel_forms import c_item
 from decimal import Decimal
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -70,24 +71,28 @@ def representative_rows(rows, next_person, next_id=None, representative=None, pa
     private=defaultdict(Decimal)
     public=defaultdict(Decimal)
     ids=set()
+    banks=set()
+    if representative and representative.get('bank'):banks.add(representative['bank'])
     groups={}
     result=[]
     for row in rows:
         if len(row)!=11 or any(isinstance(v,str) and v.startswith('=') for v in row):
             raise ValueError('每行必须为B至L的原始值')
         category,content,purpose,total,count,g,h,i,who,number,bank=row
+        if amt(g):content,purpose=c_item(content,purpose,count)
         g,h,i=map(amt,(g,h,i))
-        if not all((category,content,purpose,who)) or type(count)!=int or count<0 or amt(total)!=g+h+i or sum(v>0 for v in (g,h,i))!=1:
+        if not all((category,content or (g and purpose=="包干补助" and count==0),purpose,who)) or type(count)!=int or count<0 or amt(total)!=g+h+i or sum(v>0 for v in (g,h,i))!=1:
             raise ValueError('每行需按费用类别与支付方式分别列示，核实金额和附票数量')
         if not g:
             if h:public[who]+=h
             result.append(list(row))
             continue
-        if any(c in content for c in ('、','＋','+','及','和')):
+        if content and any(c in content for c in ('、','＋','+','及','和')):
             raise ValueError('请先按真实明细拆分复合费用，不推测分摊')
         private[who]+=g
+        if who==name and bank:banks.add(bank)
         if who==name and number:ids.add(str(number))
-        key=(category,content.strip())
+        key=(category,content)
         if key not in groups:
             grouped=[category,key[1],[],Decimal(0),0,Decimal(0),None,None,name,None,None]
             groups[key]=grouped
@@ -111,7 +116,9 @@ def representative_rows(rows, next_person, next_id=None, representative=None, pa
             matching=[p for p in payments['对私'] if p['姓名']==name]
             if len(matching)>1 or any(str(p.get('学号','')) not in (sid,sid[:4]+'****'+sid[-2:]) for p in matching):
                 raise ValueError('代表人学号与支付计划不符')
+        if len(banks)>1:raise ValueError('代表人开户行冲突')
         for r in groups.values():
             r[2]='；'.join(r[2])
             r[9]=sid
+            r[10]=next(iter(banks),None)
     return result

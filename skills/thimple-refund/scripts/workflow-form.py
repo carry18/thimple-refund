@@ -27,7 +27,7 @@ if o.get('rows') and not target.exists():
     for i in range(6,11):ws[f'G{i}']=None
     for i,r in enumerate(grouped,6):
         require(len(r)==11 and not any(isinstance(x,str) and x.startswith('=') for x in r),'每行需提供 B 至 L 的11项原始值')
-        require(all(r[:3]) and r[8] and amount(r[3])>0 and amount(r[3])==sum(amount(x or 0) for x in r[5:8]),'行金额或收款方缺失、分配不平')
+        require(r[0] and r[2] and (r[1] or (r[2]=='包干补助' and r[4]==0)) and r[8] and amount(r[3])>0 and amount(r[3])==sum(amount(x or 0) for x in r[5:8]),'行金额或收款方缺失、分配不平')
         require(isinstance(r[4],int) and r[4]>=0,'附票数量无效')
         for j,v in enumerate(r,2):
             if j in [5,7,8,9] and v is not None:v=float(amount(v))

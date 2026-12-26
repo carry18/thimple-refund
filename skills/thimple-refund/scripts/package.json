@@ -1,6 +1,6 @@
 {
   "name": "thimple-refund",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "type": "module",
   "description": "票据投送：预检、批量上传、验真判定、入库核对、行程人核对；页面结构自检与选择器自愈",
