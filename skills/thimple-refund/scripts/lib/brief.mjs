@@ -20,7 +20,8 @@ export function compareAmounts(state,lines,form){
   if(diff!==0)issues.push('系统差额非零或未读取');
   return {金额一致:!issues.length,报销:state.amount,表格:form,对公:publicPay/100,对私:privatePay/100,支付:(publicPay+privatePay)/100,差额:state.diff,异常:issues};
 }
-export function uploadSummary(pre,report,retries,gate){
+export function uploadSummary(...args){return uploadCheck(...args).text}
+export function uploadCheck(pre,report,retries,gate){
   const rows=finalChecks(report,retries), valid=pre.filter(x=>x.verdict==='upload');
   const issues=[];
   if(!gate?.canUpload)issues.push('预检未通过');
@@ -42,6 +43,6 @@ export function uploadSummary(pre,report,retries,gate){
   const mats=report.filter(r=>r.阶段==='投送'),sent=mats.filter(r=>r.ok).length;
   if(sent<mats.length)issues.push('附件投送异常');
   const money=valid.every(v=>cents(v.amount)!==null)?(sum/100).toFixed(2):'待核实';
-  return [`本批预检可传 ${valid.length} 张，票面 ${money} 元，终核 ${passed}/${valid.length}，附件投送记录 ${sent}/${mats.length}`,
-    issues.length?'异常 '+issues.length+' 项｜'+issues.slice(0,8).join('、')+'。查本地核对名单及日志':'下一步核实附件完整性及原单状态'].join('\n');
+  return {ok:!issues.length,text:[`本批预检可传 ${valid.length} 张，票面 ${money} 元，终核 ${passed}/${valid.length}，附件投送记录 ${sent}/${mats.length}`,
+    issues.length?'异常 '+issues.length+' 项｜'+issues.slice(0,8).join('、')+'。查本地核对名单及日志':'下一步核实附件完整性及原单状态'].join('\n')};
 }

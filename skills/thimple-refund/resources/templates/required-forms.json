@@ -1,0 +1,21 @@
+{
+  "requiredTogether": true,
+  "forms": [
+    {
+      "form": "B",
+      "source": "B决算表模板-TWF0102-共青团清华大学委员会单项决算表.xlsx",
+      "sourceSHA256": "fdce28eb7a7d4ac539f66a6dd7a11a07e14845324762eff07d58080a16588f4e",
+      "resource": "TWF0102-settlement.xlsx",
+      "resourceSHA256": "e830756d542ea06eace10c0c7265bdf43b81b5af518c6762b408c5aa719a4f69",
+      "sanitized": true
+    },
+    {
+      "form": "C",
+      "source": "C报销表模板-TWF0103-共青团清华大学委员会报销表.xlsx",
+      "sourceSHA256": "d8c8ce7357f8e990872ee83db0315648fc5d1df9c450d09b7d0046d254924fde",
+      "resource": "TWF0103-reimbursement.xlsx",
+      "resourceSHA256": "4e909e42a5180d549cfb4ac152a52014e6c67bbbe55052e61e466680775ac97f",
+      "sanitized": true
+    }
+  ]
+}

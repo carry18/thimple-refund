@@ -1,14 +1,15 @@
 {
   "name": "thimple-refund",
-  "version": "1.8.1",
+  "version": "1.12.0",
   "private": true,
   "type": "module",
   "description": "票据投送：预检、批量上传、验真判定、入库核对、行程人核对；页面结构自检与选择器自愈",
   "scripts": {
-    "test:pages": "node test/traveler-page.test.mjs && node test/claim-actions-page.test.mjs && node test/corporate-payee-page.test.mjs",
+    "workflow": "node workflow.mjs",
+    "test:pages": "node test/traveler-page.test.mjs && node test/claim-actions-page.test.mjs && node test/corporate-payee-page.test.mjs && node test/workflow-page.test.mjs",
     "doctor": "node doctor.mjs",
     "probe": "node probe.mjs",
-    "test": "node test/offline.test.mjs && node test/status-travelers.test.mjs && node test/reconcile.test.mjs && node test/corporate-bank.test.mjs && node test/ui-wait.test.mjs"
+    "test": "node test/offline.test.mjs && node test/status-travelers.test.mjs && node test/reconcile.test.mjs && node test/corporate-bank.test.mjs && node test/ui-wait.test.mjs && node test/lodging.test.mjs && node test/draft-audit.test.mjs && node test/workflow.test.mjs && node test/readonly-audit.test.mjs && node test/form-pair.test.mjs && python3 test/clean-c-form.py && node test/transfer.test.mjs"
   },
   "dependencies": {
     "playwright": "^1.64.1"

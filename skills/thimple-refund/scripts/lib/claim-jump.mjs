@@ -3,7 +3,7 @@ import {actionBuffer} from './ui-wait.mjs';
 // 前提：调用方已经用 selectWalletBatch(page, batch, {apply:true}) 勾好本批票（回读一致）。
 // 本函数不点最终「提交」；只是把弹窗里的 报销类型/下一级流转人 都选好并点「跳转报销」生成单据。
 
-export async function jumpToReimburse(page, { invoiceNos, reportType = '境内差旅报销', nextPerson }) {
+export async function jumpToReimburse(page, { invoiceNos, reportType = '境内差旅报销', nextPerson, nextId }) {
   const set = new Set((invoiceNos || []).map((n) => String(n).replace(/\s/g, '')));
   if (!set.size) throw Error('invoiceNos 为空');
 
@@ -32,7 +32,9 @@ export async function jumpToReimburse(page, { invoiceNos, reportType = '境内�
     const inp = dlg.locator('input[placeholder*="输入内容后回车检索"]').first();
     await inp.fill(nextPerson); await inp.press('Enter'); await actionBuffer(page,1800,{timeout:30000});
     const got = await inp.inputValue();
-    if (!got.includes(nextPerson)) throw Error('流转人未确认: ' + got);
+    const match=got.trim().match(/^(.+?)\s*[（(]([0-9*]+)[）)]$/);
+    if(!match||match[1].trim()!==nextPerson||!/^\d{4}[0-9*]+\d{2}$/.test(match[2]))throw Error('未取得唯一带学号的流转人');
+    if(nextId&&![String(nextId),String(nextId).slice(0,4)+'****'+String(nextId).slice(-2)].includes(match[2]))throw Error('流转人学号不符');
   }
 
   // ④ 点弹窗里的「跳转报销」

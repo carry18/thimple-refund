@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {compareLodging} from '../lib/lodging.mjs';
+const plan=['甲','乙','丙'].map((name,i)=>({invoice:'9900000000000000000'+i,name,place:'四川省-凉山彝族自治州-越西县'}));
+const rows=plan.map((p,i)=>({...p,place:['凉山彝族自治州-越西县','','凉山彝族自治州-西昌市'][i]}));
+assert.deepEqual(compareLodging([...rows].reverse(),plan).map(r=>r.status),['ok','missing','conflict']);
+assert.ok(compareLodging(plan,plan).every(r=>r.status==='ok'));
+assert.throws(()=>compareLodging(rows.slice(1),plan));
+assert.throws(()=>compareLodging([rows[0],rows[0],rows[2]],plan));
+assert.throws(()=>compareLodging([{...rows[0],name:'乙'},...rows.slice(1)],plan));
+console.log('住宿地点逐行比对通过');

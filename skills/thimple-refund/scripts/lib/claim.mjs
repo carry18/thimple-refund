@@ -20,8 +20,8 @@ export async function waitClaimLoaded(page, timeout = 60000) {
 }
 
 /** 「单据管理」→ 找业务编号那行 → 点「修改」→ 等加载。docNo 不传则点最后一行的修改（旧的便利入口，不推荐）。 */
-export async function openClaim(page, docNo) {
-  await page.getByText('单据管理', { exact: true }).first().click();
+export async function openClaim(page, docNo, {inManagement=false}={}) {
+  if(!inManagement)await page.getByText('单据管理', { exact: true }).first().click();
   await actionBuffer(page,1500,{timeout:30000});
   if (docNo) {
     const rs = page.locator('tr').filter({ hasText: docNo });
@@ -318,4 +318,27 @@ export {searchCorporatePayees,matchCorporatePayee,prepareCorporatePayee,
 import {resolveWithSave} from './corporate-payee.mjs';
 export function resolveCorporatePayee(page,opts) {
   return resolveWithSave(page,opts,saveAndReload);
+}
+export { auditLodging, fillLodging } from './lodging.mjs';
+
+/** Explicit draft save only. Never retry a write or submit. */
+export async function saveLodgingAndVerify(page,opts){
+  const {auditLodging,fillLodging}=await import('./lodging.mjs');
+  const before=await auditLodging(page,opts);
+  if(before.every(r=>r.status==='ok')) return {saved:false,rows:before};
+  const filled=await fillLodging(page,opts);
+  if(!filled.every(r=>r.status==='ok')) throw Error('住宿地点核对失败');
+  await saveAndReload(page);
+  const rows=await auditLodging(page,opts);
+  if(JSON.stringify(rows)!==JSON.stringify(filled)) throw Error('刷新后住宿信息不一致，请逐行核实');
+  return {saved:true,rows};
+}
+export {auditDraft} from './draft-audit.mjs';
+
+export {detectClaimStatus,readClaimPreview,comparePreview,compareAuditCheckpoint,classifyAudit,auditByStatus} from './readonly-audit.mjs';
+
+import {replaceFormPair} from './transfer.mjs';
+export {prepareTransfer,confirmTransfer,cancelTransfer,verifyTransfer} from './transfer.mjs';
+export function replaceClaimForms(page,options){
+  return replaceFormPair(page,options,{uploadClaimAttachments,saveAndReload});
 }
