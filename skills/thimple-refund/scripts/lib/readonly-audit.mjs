@@ -1,5 +1,5 @@
 // Read-only routing. The cache is never a source of authorisation or write progress.
-import {execFileSync} from 'node:child_process';
+import {execute as execFileSync} from './external.mjs';
 import {existsSync} from 'node:fs';
 import {actionBuffer,stableRead} from './ui-wait.mjs';
 import {atomic,json,digest,sourceId} from './workflow.mjs';

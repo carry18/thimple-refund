@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import {execute as execFileSync} from './lib/external.mjs';
 import { loadEnv, loginAndGotoWallet, listInvoices, listAllInvoices, STATE_DIR } from './lib/upload.mjs';
 import { snapshot } from './lib/snapshot.mjs';
 import { verifyInPage, closeDrawer } from './lib/verify.mjs';

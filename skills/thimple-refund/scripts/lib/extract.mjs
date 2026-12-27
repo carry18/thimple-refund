@@ -3,7 +3,7 @@
 //   L2 tesseract     pdftoppm 渲染 / 图片，多 --psm 交叉验证
 //   L3 PaddleOCR     向量路径 PDF、tesseract 无输出或乱码时兜底
 // 返回 { text, level, reason }；level 便于审计"这份材料是靠哪级读出来的"。
-import { execFileSync } from 'node:child_process';
+import {execute as execFileSync} from './external.mjs';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';

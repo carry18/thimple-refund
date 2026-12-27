@@ -1,3 +1,4 @@
+import {bundled} from './external.mjs';
 // 外部命令行工具探测：缺什么、影响什么、怎么装
 import { execSync } from 'node:child_process';
 import { platform } from 'node:process';
@@ -37,6 +38,7 @@ export const TOOLS = {
 
 const cache = new Map();
 export function available(bin) {
+  if (bundled && Object.hasOwn(TOOLS,bin)) return true;
   if (cache.has(bin)) return cache.get(bin);
   let ok = false;
   try {

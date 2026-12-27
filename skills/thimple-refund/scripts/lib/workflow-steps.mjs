@@ -1,3 +1,4 @@
+import {python} from './external.mjs';
 import {spawnSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {basename,resolve} from 'node:path';
@@ -36,7 +37,7 @@ function uploads(x){
 export function workbook(form,generate=false,kind='C'){
   need(form?.file,'需提供报销表路径和合计位置');
   need(generate||existsSync(form.file),'未找到报销表');
-  const r=spawnSync('python3',[script(kind==='B'?'workflow-settlement.py':'workflow-form.py')],{input:JSON.stringify(form),encoding:'utf8'});
+  const r=spawnSync(python,[script(kind==='B'?'workflow-settlement.py':'workflow-form.py')],{input:JSON.stringify(form),encoding:'utf8'});
   if(r.status!==0||!(Number(r.stdout)>0))throw new Pause((kind==='B'?'B决算表':'C报销表')+'待核实 '+(r.stderr||'需要 Python 和 openpyxl').trim().split('\n').at(-1));
   return Number(r.stdout);
 }

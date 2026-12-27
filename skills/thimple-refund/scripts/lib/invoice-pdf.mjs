@@ -1,5 +1,5 @@
 // 从发票 PDF/OFD 文本里解析关键字段（铁路电子客票优先，其它票型尽力而为）
-import { execFileSync } from 'node:child_process';
+import {execute as execFileSync} from './external.mjs';
 import { existsSync } from 'node:fs';
 import { available, TOOLS, PLATFORM } from './tools.mjs';
 

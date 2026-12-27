@@ -46,8 +46,23 @@ const run = (cmd, args, e = env) => {
   if (r.status !== 0) { console.error(`✗ 该步退出码 ${r.status}，已停（不继续往下）`); process.exit(r.status || 1); }
 };
 
+// Use the same Node runtime on both platforms, without relying on Bash.
+env.WSBX_OCR ||= 'tesseract';
+function pipeline(upload) {
+  const args=['pipeline.mjs',M];
+  if(env.ROSTER) args.push('--roster',env.ROSTER);
+  if(env.SAMPLE) args.push('--sample',env.SAMPLE);
+  if(env.PREWARM!=='0')
+    run(process.execPath,['prewarm-ocr.mjs',M,'--workers',env.PREWARM_WORKERS||'4']);
+  run(process.execPath,[...args,'--dry-run']);
+  if(!upload) return;
+  run(process.execPath,['precheck-manifest.mjs',OUT]);
+  const gate=JSON.parse(readFileSync(resolve(OUT,'precheck-gate.json'),'utf8'));
+  if(gate.canUpload!==true) throw Error('预检未通过，已停止上传');
+  run(process.execPath,args);
+}
 if (steps.includes('local')) {
-  run('bash', ['run.sh', M, days, teachers, students], { ...env, DRY: '1' });
+  pipeline(false);
   const summary=JSON.parse(readFileSync(resolve(OUT,'人员总览.json'),'utf8'));
   console.log('请立即在对话中展示本批人员总览，再逐人展示行程。\n'+summary.对话摘要);
   run(process.execPath, [resolve(here, 'precheck-manifest.mjs'), OUT]);
@@ -64,7 +79,7 @@ if (steps.includes('local') && steps.includes('upload')) {
   process.exit(0);
 }
 if (steps.includes('upload')) {
-  run('bash', ['run.sh', M, days, teachers, students]);
+  pipeline(true);
 }
 if (steps.includes('status')) {
   run(process.execPath, [resolve(here, 'upload-status.mjs'), '--out', OUT]);

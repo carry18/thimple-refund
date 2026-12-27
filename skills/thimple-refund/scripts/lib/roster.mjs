@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { extractCached } from './cache.mjs';
-import { execFileSync } from 'node:child_process';
+import {execute as execFileSync} from './external.mjs';
 
 // 表头/机构等非人名词，避免把"姓名""支队名称"当成人
 const NOT_A_NAME = /^(姓名|学号|电话|序号|备注|金额|车票|车费|应报|支队|单位|部门|学院|书院|大学|清华|北京|上海|南京|深圳|广州|成都|日期|项目|合计|发票|税号|游泳|场地费|住宿费|保险费|会议费|租赁费|印刷费|统计表|人数|目的地|交通|住宿|保险|预算额|预决算|差额|实践|入住|退房)/;

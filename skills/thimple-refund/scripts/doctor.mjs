@@ -20,6 +20,8 @@ const py = tryExec('python3 --version');
 const oxl = py ? tryExec('python3 -c "import openpyxl; print(openpyxl.__version__)"') : null;
 row(!!(py && oxl), `python3 ${py || '缺失'} + openpyxl ${oxl || '缺失'}（名单读取）`,
   PLATFORM === 'win' ? '安装 Python3 后 pip install openpyxl' : 'brew install python3 && pip3 install openpyxl');
+const xml = py && tryExec('python3 -c "import lxml.etree; print(lxml.__version__)"');
+row(!!xml, 'lxml（双表合计缓存）', 'python3 -m pip install lxml');
 const req = py ? tryExec('python3 -c "import requests; print(requests.__version__)"') : null;
 row(!!req, `python3 requests ${req || '缺失'}（12306 比价查价 fare_check.py）`, req ? '' : 'pip3 install requests');
 
@@ -38,7 +40,7 @@ const chromePath = {
   linux: '/usr/bin/google-chrome',
   win: '',
 }[PLATFORM];
-const chromeOk = chromePath ? existsSync(chromePath) : !!tryExec('where chrome');
+const chromeOk = chromePath ? existsSync(chromePath) : [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].some(p => p && existsSync(p+'/Google/Chrome/Application/chrome.exe')) || !!tryExec('where chrome');
 row(chromeOk, '系统 Chrome（上传/核对需要）', chromeOk ? '' : '安装 Google Chrome（脚本不下载浏览器，只驱动系统 Chrome）');
 
 // 凭据
@@ -51,7 +53,7 @@ console.log('══ THimple_refund 环境自检 ══');
 for (const r of rows) console.log(`  ${r.ok ? '✓' : '✗'} ${r.item}${!r.ok && r.fix ? `\n      → ${r.fix}` : ''}`);
 
 const localNeeds = ['pdftotext', 'pdftoppm', 'tesseract', 'unzip'];
-const localReady = nodeOk && localNeeds.every((b) => available(b)) && !!(py && oxl);
+const localReady = nodeOk && localNeeds.every((b) => available(b)) && !!(py && oxl && xml);
 const browserReady = localReady && !!pw && chromeOk && envOk;
 console.log('────────────────────');
 console.log(`本地模式（识别/归类/预检/名单）：${localReady ? '✅ 可用' : '❌ 不可用'}`);

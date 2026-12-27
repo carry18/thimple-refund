@@ -3,7 +3,7 @@
 // 用法：node bin/precheck.mjs <文件或清单.txt> [--out precheck.json]
 import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import {execute as execFileSync} from './lib/external.mjs';
 import { parseInvoicePdf, validateInvoiceHead } from './lib/invoice-pdf.mjs';
 
 const src = process.argv[2];
