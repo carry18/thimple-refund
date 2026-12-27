@@ -5,8 +5,10 @@ import {fileURLToPath} from 'node:url';
 const adapter = new URL('../../portable/bridge.mjs', import.meta.url);
 export const bundled=existsSync(adapter);
 const bridge=bundled ? await import(adapter) : null;
+const universal=existsSync(new URL('../../portable/universal.json',import.meta.url));
+const runtime=new URL('../../runtime/'+(universal?(process.platform==='win32'?'win/':'mac/'):'') ,import.meta.url);
 export const python=bundled ? fileURLToPath(new URL(process.platform==='win32'
-  ? '../../runtime/python/python.exe' : '../../runtime/python/bin/python3.12', import.meta.url)) : 'python3';
+  ? 'python/python.exe' : 'python/bin/python3.12', runtime)) : 'python3';
 export function execute(cmd,args,opts) {
   if (bundled && ['pdftotext','pdfinfo','pdftoppm','tesseract','unzip','mkdir'].includes(cmd))
     return bridge.tool(cmd,args,opts);

@@ -1,10 +1,10 @@
-# v1.14.0 手动安装与命令行
+# v1.15.0 手动安装与命令行
 
 [返回首页](../README.md) · 使用其他 Agent 时，请将以下安装路径替换为对应的用户级 Skills 目录。
 
 ## 解压后使用开箱即用版
 
-下面的命令从解压后的 `thimple-refund` 目录执行。请将示例路径换为自己的绝对路径，输出放在材料目录外。默认自检不会打开浏览器。
+推荐使用 Universal 跨平台开箱即用版。两种启动器会检测当前平台并调用匹配的内置运行环境。下面的命令从解压后的 `thimple-refund` 目录执行。请将示例路径换为自己的绝对路径，输出放在材料目录外。默认自检不会打开浏览器。
 
 **Apple 芯片 Mac · 终端**
 
@@ -21,6 +21,15 @@
 ```
 
 使用完整流程时，把下文的 `node workflow.mjs` 换成对应启动器加 `workflow.mjs`。配置登录时运行 `./run.command configure` 或 `.\run.cmd configure`，本人在本机编辑统一认证凭据，明文保存在用户主目录的 `.thimple-refund/.env`。不要把此文件放进材料目录。内置 PDF.js 和 Tesseract.js 负责本地识别，复杂版式、扫描件仍需人工核对。
+
+### Universal 可选清理
+
+| 系统 | 仅查看释放空间 | 确认后删除另一平台环境 |
+|---|---|---|
+| Apple 芯片 Mac | `./run.command prune` | `./run.command prune --confirm` |
+| Windows x64 | `.\run.cmd prune` | `.\run.cmd prune --confirm` |
+
+请先做本地自检。让 Agent 代为清理时，先看预览，明确同意后再执行。只处理另一平台的运行时和平台专用组件。请保留原始 ZIP 供以后重新分发。若检测到新增、修改的文件或链接而停止，请保留现场，勿强制删除。
 
 更新时先保留批次目录和个人配置，再完整替换 Skill 目录。下面的开发环境安装步骤仅用于源码版。
 
@@ -41,7 +50,7 @@ node -v
 ```bash
 skill="$HOME/.codex/skills/thimple-refund"
 tmp="$(mktemp -d)" &&
-git clone --branch v1.14.0 --depth 1 https://github.com/carry18/thimple-refund.git "$tmp/repo" &&
+git clone --branch v1.15.0 --depth 1 https://github.com/carry18/thimple-refund.git "$tmp/repo" &&
 mkdir -p "$HOME/.codex/skills" &&
 mkdir "$skill" &&
 cp -R "$tmp/repo/skills/thimple-refund/." "$skill/" &&

@@ -22,7 +22,7 @@ for f in sp.check_output(['git','ls-files','-z',str(src)]).decode().split('\0'):
     if f:
         assert Path(f).name not in ('.env','auth.json','workflow-state.json')
         cp(f,root/Path(f).relative_to(src))
-for name in ('bridge.mjs','convert.mjs','portable/start.mjs','portable/smoke.mjs'):
+for name in ('bridge.mjs','convert.mjs','portable/start.mjs','portable/smoke.mjs','portable/prune.mjs'):
     cp(name,root/'portable'/Path(name).name)
 launcher='run.cmd' if win else 'run.command'
 cp('portable/'+launcher,root/launcher)
@@ -69,29 +69,4 @@ with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
     for f in sorted(root.rglob('*')):
         if f.is_file() and (not f.is_symlink() or f.name=='python3.12'):
             z.write(f,f.relative_to(root.parent))
-print('Checking relocated archive',archive,flush=True)
-check=Path(tempfile.mkdtemp())/'test space'
-with zipfile.ZipFile(archive) as z:
-    for item in z.infolist():
-        dest=Path(z.extract(item,check))
-        if not win:dest.chmod(item.external_attr>>16 & 0o777)
-base=check/root.name
-env={**os.environ,'PATH':os.environ['SystemRoot']+'\\System32' if win else '/usr/bin:/bin','PYTHONUTF8':'1','WSBX_STATE_DIR':str(check/'state')}
-def launch(*args,allowed=(0,)):
-    cmd=[str(base/launcher),*args]
-    r=sp.run(cmd,env=env,cwd=base)
-    assert r.returncode in allowed,cmd
-launch(allowed=(0,2))
-launch('test/form-pair.test.mjs')
-launch('test/workflow.test.mjs')
-material=check/'材料'
-material.mkdir()
-pdf=material/'example.pdf'
-c=Canvas(str(pdf))
-c.setFont('Helvetica',32)
-c.drawString(40,600,'1234567890')
-c.save()
-launch('../portable/smoke.mjs',str(pdf))
-launch('brief.mjs','local',str(material),str(check/'output'))
-assert (check/'output/人员总览.json').is_file()
-print(hashlib.sha256(archive.read_bytes()).hexdigest(),archive.name)
+run(sys.executable,'portable/verify.py',archive)

@@ -4,9 +4,19 @@ import {existsSync,copyFileSync,chmodSync,mkdirSync} from 'node:fs';
 import {homedir} from 'node:os';
 const base=resolve(import.meta.dirname,'..'), scripts=resolve(base,'scripts');
 const win=process.platform==='win32';
-const bin=resolve(base,win?'runtime/python':'runtime/python/bin');
+const universal=existsSync(resolve(base,'portable/universal.json'));
+const host=win?'win':'mac';
+if(universal && !((win && process.arch==='x64') || (process.platform==='darwin' && process.arch==='arm64')))
+  throw Error('仅支持 Apple 芯片 Mac 和 Windows x64');
+const runtime=resolve(base,'runtime',universal?host:'.');
+const bin=resolve(runtime,win?'python':'python/bin');
+if(universal && process.argv[2]==='prune'){
+  const {prune}=await import('./prune.mjs');
+  prune(base,host,process.argv.slice(3));
+  process.exit(0);
+}
 const state=resolve(homedir(),'.thimple-refund');
-const env={...process.env,PATH:[resolve(base,'runtime'),bin,process.env.PATH].join(delimiter),
+const env={...process.env,PATH:[runtime,bin,process.env.PATH].join(delimiter),
   PYTHONUTF8:'1',PYTHONNOUSERSITE:'1',PYTHONDONTWRITEBYTECODE:'1',WSBX_OCR:'tesseract'};
 delete env.PYTHONHOME;
 delete env.PYTHONPATH;

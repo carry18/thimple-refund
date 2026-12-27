@@ -8,21 +8,27 @@
 
 ## 1. 一键安装
 
+**推荐 Universal 跨平台开箱即用版**，同一个 ZIP 可分发给 Apple 芯片 Mac 和 Windows x64 用户。
+
 把下面整段复制给支持本地 Skills、能联网并操作本机文件和终端的 Agent。它会自动选包，无需手动下载。
 
 ```text
 请帮我安装 thimple-refund。自动识别系统和处理器架构，从
 https://github.com/carry18/thimple-refund/releases/latest
-下载匹配的开箱即用版，核对 SHA256.txt，完整解压到当前 Agent 的用户级 Skills 目录。
-用内置启动器做本地自检，不安装全局依赖，不登录、不上传。
-已有同名版本时先问我，保留配置和进度。没有匹配的包时，请说明源码版所需的环境。
+优先下载 Universal 跨平台开箱即用版（-Universal.zip），核对 SHA256.txt，完整解压到当前 Agent 的用户级 Skills 目录。
+Mac 用 ./run.command，Windows 用 .\run.cmd。默认保留两个环境，做本地自检，不安装全局依赖，不登录、不上传。
+已有同名版本时先问我，保留配置和进度。若设备不是 Apple 芯片 Mac 或 Windows x64，请说明源码版所需的环境。
 ```
 
 自检显示“本地模式可用”后，新开对话即可试用。退出码 2 表示本地可用、联网条件尚未齐备。
 
 **同一版本的报销功能相同，区别在于运行环境。** 开箱即用版已内置依赖，源码版需要另行配置。两者都是供 Agent 调用的 Skill，不能当作独立桌面应用使用。
 
+已知只在一种设备上使用时，可下载对应的单平台包以节省空间。Intel Mac、Windows ARM 和 Linux 不在 Universal 支持范围内。
+
 开箱即用版内置 Node.js、Python、Playwright、PDF 工具、中英文 OCR 和 Excel 依赖。本地预检和制表无需登录。**网页操作仍需本机 Google Chrome、学校系统访问权限和本人账号。**
+
+**可选清理** · 启动器自动识别本机环境，默认保留另一平台。仅在确定不再跨平台使用时，Mac 运行 `./run.command prune`，Windows 运行 `.\run.cmd prune` 查看目标和占用空间。预览不会删除文件。确认后在同一命令末尾加 ` --confirm` 才会清理另一平台环境。清理后仅供当前平台使用，重新解压原始 ZIP 可恢复。
 
 <details>
 <summary>手动下载与版本选择</summary>
@@ -31,6 +37,7 @@ https://github.com/carry18/thimple-refund/releases/latest
 
 | 版本 | 适用设备 | 下载文件与启动方式 |
 |---|---|---|
+| **Universal 跨平台开箱即用版（推荐）** | Apple 芯片 Mac 和 Windows x64，适合统一分发 | `-Universal.zip`，按系统使用下方对应启动器 |
 | Mac 开箱即用版 | Apple 芯片 Mac（M 系列） | `-Mac-arm64.zip`，运行 `./run.command` |
 | Windows 开箱即用版 | Windows 10/11，Intel 或 AMD 64 位 | `-Windows-x64.zip`，运行 `.\run.cmd` |
 | 源码版 | 开发者、Intel Mac、Linux 等其他平台 | `thimple-refund-版本号.zip`，需自行配置依赖 |
