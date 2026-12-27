@@ -1,10 +1,12 @@
 <p align="center">
-  <a href="assets/thimple-refund.png"><img src="assets/title.webp" width="680" alt="THimple Refund · 点击查看原图"></a>
+  <a href="assets/thimple-refund.png"><img src="https://gcore.jsdelivr.net/gh/carry18/thimple-refund@f13cc25ec98e7191e4952b6ccaca511ac952298d/assets/title.webp" width="680" alt="THimple Refund · 点击查看原图"></a>
 </p>
 
 清华大学社会实践报销助手。先在本机识别票据，按人列出行程和缺件。核对后可以上传票夹、续办差旅草稿、生成 B 决算表和 C 报销表，并在暂存后回读核验。
 
 ## 1. 让 Agent 自动安装
+
+[下载 v1.13.0 Skill 安装包](https://github.com/carry18/thimple-refund/releases/download/v1.13.0/thimple-refund-v1.13.0.zip) · [更新说明](https://github.com/carry18/thimple-refund/releases/tag/v1.13.0)
 
 把下面整段复制到 Codex 或其他能联网、操作本机文件和终端的 Agent 中。无需手动下载仓库。
 
@@ -164,13 +166,13 @@ node workflow.mjs "$batch" --status
 
 ### 安装
 
-在 [Releases](https://github.com/carry18/thimple-refund/releases/latest) 的 Assets 中任选一个包。GitHub 自动生成的 Source code 不含运行时。
+在 [Releases](https://github.com/carry18/thimple-refund/releases/tag/v1.6.1) 的 Assets 中任选一个包。GitHub 自动生成的 Source code 不含运行时。
 
 | 设备 | 安装包 |
 |---|---|
-| 不确定平台或要跨平台分发 | [Universal](https://github.com/carry18/thimple-refund/releases/latest/download/thimple-refund-Universal.zip) |
-| Windows 10/11 x64 | [Windows x64](https://github.com/carry18/thimple-refund/releases/latest/download/thimple-refund-Windows-x64.zip) |
-| Apple 芯片 Mac | [Mac arm64](https://github.com/carry18/thimple-refund/releases/latest/download/thimple-refund-Mac-arm64.zip) |
+| 不确定平台或要跨平台分发 | [Universal](https://github.com/carry18/thimple-refund/releases/download/v1.6.1/thimple-refund-Universal.zip) |
+| Windows 10/11 x64 | [Windows x64](https://github.com/carry18/thimple-refund/releases/download/v1.6.1/thimple-refund-Windows-x64.zip) |
+| Apple 芯片 Mac | [Mac arm64](https://github.com/carry18/thimple-refund/releases/download/v1.6.1/thimple-refund-Mac-arm64.zip) |
 
 1. 完整解压，保留整个 `thimple-refund` 文件夹。三个包只需安装一个。
 2. 使用 Codex 时，Mac 放到 `~/.codex/skills/thimple-refund/`，Windows 放到 `%USERPROFILE%\.codex\skills\thimple-refund\`。确保该目录直接包含 `SKILL.md`、`engine`、`runtime` 和 `node_modules`，避免多套一层目录。
@@ -193,7 +195,7 @@ Windows 和 Mac 均优先尝试 Chrome，启动失败时依次尝试 Edge 和本
 
 ### 更新与瘦身
 
-下载新版本，先把旧版移出 skills 目录备份，再放入新文件夹。新版使用主目录的配置，旧脚本目录内的 .env 不会自动迁移。若希望核验文件，可将下载包的 SHA-256 与 [SHA256.txt](https://github.com/carry18/thimple-refund/releases/latest/download/SHA256.txt) 对照。
+下载新版本，先把旧版移出 skills 目录备份，再放入新文件夹。新版使用主目录的配置，旧脚本目录内的 .env 不会自动迁移。若希望核验文件，可将下载包的 SHA-256 与 [SHA256.txt](https://github.com/carry18/thimple-refund/releases/download/v1.6.1/SHA256.txt) 对照。
 
 通用包会自动选择本机运行时。如要释放空间，可说“使用 thimple-refund 检查本机平台，并清理另一平台运行时”。保留原始 ZIP，可随时重新安装。Windows 尚未在真机上验证。
 
