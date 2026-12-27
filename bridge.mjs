@@ -15,8 +15,8 @@ export function tool(cmd,args,opts={}){
   } return ''
  }
  let key=JSON.stringify([cmd,args])
- if(cache.has(key))return cache.get(key)
+ if(!opts.input && cache.has(key))return cache.get(key)
  let result=execFileSync(process.execPath,[path.join(import.meta.dirname,'convert.mjs'),cmd,...args],{encoding:'utf8',timeout:150000,maxBuffer:32e6,windowsHide:true,input:opts.input,stdio:['pipe','pipe','inherit']})
- if(['pdftotext','pdfinfo','xlsx'].includes(cmd))cache.set(key,result)
+ if(!opts.input && ['pdftotext','pdfinfo','xlsx'].includes(cmd))cache.set(key,result)
  return result
 }

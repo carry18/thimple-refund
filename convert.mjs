@@ -19,7 +19,7 @@ if(cmd==='xlsx'){
 }else{
  const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs')
  let file=cmd==='pdfinfo'?args[0]:args.at(-2)
- let pdf=await getDocument({data:new Uint8Array(fs.readFileSync(file==='-'?0:file)),verbosity:0,cMapUrl:path.join(import.meta.dirname,"node_modules/pdfjs-dist/cmaps")+path.sep,cMapPacked:true,isEvalSupported:false,useSystemFonts:true,standardFontDataUrl:path.join(import.meta.dirname,'node_modules/pdfjs-dist/standard_fonts')+path.sep}).promise
+ let pdf=await getDocument({data:new Uint8Array(fs.readFileSync(file==='-'?0:file)),verbosity:0,cMapUrl:path.join(import.meta.dirname,"node_modules/pdfjs-dist/cmaps")+"/",cMapPacked:true,isEvalSupported:false,useSystemFonts:true,standardFontDataUrl:path.join(import.meta.dirname,'node_modules/pdfjs-dist/standard_fonts')+"/"}).promise
  if(cmd==='pdfinfo')out('Pages: '+pdf.numPages)
  else for(let n=1;n<=Math.min(pdf.numPages,cmd==='pdftoppm'?3:30);n++){
   let page=await pdf.getPage(n)
