@@ -1,4 +1,6 @@
-# THimple Refund
+<p align="center">
+  <img src="assets/thimple-refund.png" width="680" alt="THimple Refund">
+</p>
 
 清华大学社会实践报销助手。先在本机识别票据，按人列出行程和缺件。核对后可以上传票夹、续办差旅草稿、生成 B 决算表和 C 报销表，并在暂存后回读核验。
 
