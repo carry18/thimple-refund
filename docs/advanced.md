@@ -32,7 +32,7 @@ npm ci
 ```bash
 python3 -m venv "$HOME/.venvs/thimple-refund"
 source "$HOME/.venvs/thimple-refund/bin/activate"
-python3 -m pip install openpyxl requests
+python3 -m pip install openpyxl requests lxml
 cd "$HOME/.codex/skills/thimple-refund/scripts" && npm run doctor
 ```
 

@@ -13,13 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Check version and package tracked Skill files
@@ -49,10 +49,10 @@ jobs:
       - name: Test unpacked Skill
         run: |
           cd "$RUNNER_TEMP/check/thimple-refund/scripts"
-          python3 -m pip install openpyxl requests
+          python3 -m pip install openpyxl requests lxml
           npm ci --ignore-scripts --no-audit --no-fund
           npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: skill-release
           path: dist-release/
@@ -67,7 +67,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: skill-release
       - name: Verify and publish

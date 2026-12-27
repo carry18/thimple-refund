@@ -18,7 +18,7 @@ https://github.com/carry18/thimple-refund/tree/main/skills/thimple-refund
 
 请识别当前 Agent 和操作系统，只安装链接指向的 Skill 子目录。
 优先使用你自己的安装工具和用户级 Skills 目录。若已有同名版本，保留配置，覆盖前问我。
-请按需安装依赖，在 scripts 中运行 npm ci 和 npm run doctor。
+请按需安装依赖（含 Python 的 openpyxl、requests、lxml），在 scripts 中运行 npm ci 和 npm run doctor。
 确认本地预检可用，告诉我如何启用。不要登录、上传或索要密码。
 ```
 
