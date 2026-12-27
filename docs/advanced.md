@@ -1,8 +1,30 @@
-# v1.13.0 手动安装与命令行
+# v1.14.0 手动安装与命令行
 
 [返回首页](../README.md) · 使用其他 Agent 时，请将以下安装路径替换为对应的用户级 Skills 目录。
 
-## 手动安装示例（macOS + Codex）
+## 便携包已解压
+
+下面的命令从解压后的 `thimple-refund` 目录执行。请将示例路径换为自己的绝对路径，输出放在材料目录外。默认自检不会打开浏览器。
+
+**Apple 芯片 Mac · 终端**
+
+```bash
+./run.command
+./run.command brief.mjs local "$HOME/调研/材料" "$HOME/调研/核对"
+```
+
+**Windows x64 · PowerShell**
+
+```powershell
+.\run.cmd
+.\run.cmd brief.mjs local "D:\调研\材料" "D:\调研\核对"
+```
+
+使用完整流程时，把下文的 `node workflow.mjs` 换成对应启动器加 `workflow.mjs`。配置登录时运行 `./run.command configure` 或 `.\run.cmd configure`，本人在本机编辑统一认证凭据，明文保存在用户主目录的 `.thimple-refund/.env`。不要把此文件放进材料目录。内置 PDF.js 和 Tesseract.js 负责本地识别，复杂版式、扫描件仍需人工核对。
+
+更新时先保留批次目录和个人配置，再完整替换 Skill 目录。下面的开发环境安装步骤仅用于源码版。
+
+## 源码版手动安装示例（macOS + Codex）
 
 以下以 macOS、Homebrew 和 Codex 默认目录为例。需要 Git、Node.js 22（含 npm）、Python 3、unzip。联网操作还需要 Chrome、图形桌面和学校报销系统访问权限。
 
@@ -19,7 +41,7 @@ node -v
 ```bash
 skill="$HOME/.codex/skills/thimple-refund"
 tmp="$(mktemp -d)" &&
-git clone --branch v1.13.0 --depth 1 https://github.com/carry18/thimple-refund.git "$tmp/repo" &&
+git clone --branch v1.14.0 --depth 1 https://github.com/carry18/thimple-refund.git "$tmp/repo" &&
 mkdir -p "$HOME/.codex/skills" &&
 mkdir "$skill" &&
 cp -R "$tmp/repo/skills/thimple-refund/." "$skill/" &&

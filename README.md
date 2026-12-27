@@ -6,23 +6,29 @@
 
 把手头的票据交给 Agent，先看人员和行程，再决定是否上传、填单或流转。适用于清华大学社会实践报销。
 
-[下载最新版 Skill 包及查看更新说明](https://github.com/carry18/thimple-refund/releases/latest) · [发布指南](docs/release.md)
+## 1. 选版本，交给 Agent 安装
 
-## 1. 让 Agent 安装
+[打开最新版下载页](https://github.com/carry18/thimple-refund/releases/latest) → 展开 **Assets** → 按设备选一个 ZIP。也可以直接把下面的提示词发给能联网、读写本机文件并运行命令的 Agent。
 
-使用支持本地 Skills、能联网下载文件并执行终端命令的 Agent。复制下面这段话即可。
+| 设备或用途 | 文件名结尾 | 运行环境 |
+|---|---|---|
+| Apple 芯片 Mac（M 系列） | `-Mac-arm64.zip` | 已配好，入口为 `./run.command` |
+| Windows 10/11，Intel 或 AMD 64 位 | `-Windows-x64.zip` | 已配好，入口为 `.\run.cmd` |
+| Intel Mac、Linux、其他平台或开发者 | 仅带版本号的 ZIP，如 `thimple-refund-v1.14.0.zip` | 源码版，需自行安装依赖，见[手动配置](docs/advanced.md) |
+
+便携包包含 Node.js、Python、Playwright、PDF 读取和渲染、中英文 OCR、Excel 依赖及 B、C 表模板。**解压后即可本地预检和制表，无需登录或下载依赖。** 网页操作另需本机 Google Chrome 和学校账号。GitHub 自动生成的 Source code 包是整个仓库。
 
 ```text
-请帮我安装 thimple-refund：
-https://github.com/carry18/thimple-refund/tree/main/skills/thimple-refund
-
-请识别当前 Agent 和操作系统，只安装链接指向的 Skill 子目录。
-优先使用你自己的安装工具和用户级 Skills 目录。若已有同名版本，保留配置，覆盖前问我。
-请按需安装依赖（含 Python 的 openpyxl、requests、lxml），在 scripts 中运行 npm ci 和 npm run doctor。
-确认本地预检可用，告诉我如何启用。不要登录、上传或索要密码。
+请安装 thimple-refund。识别我的操作系统和处理器架构，优先使用我提供的匹配便携包，
+否则从 https://github.com/carry18/thimple-refund/releases/latest 下载对应的 Mac-arm64 或 Windows-x64 ZIP。
+用同一发布页的 SHA256.txt 核对下载文件。若平台不匹配，请告诉我源码版所需的依赖。
+将完整的 thimple-refund 文件夹放入当前 Agent 的用户级 Skills 目录，保留执行权限。
+已有同名版本时先问我，保留配置和批次进度。
+在便携包根目录运行 run.command 或 run.cmd 自检，使用内置环境，不安装全局依赖。
+只验证本地模式，不登录、不上传、不索要密码。
 ```
 
-看到“本地模式可用”就能试用。若 Agent 无法访问 GitHub，可把上方的 Skill 压缩包交给它安装。包内含脚本和模板，运行依赖仍需安装。
+手动安装时保留整个目录，确保 `SKILL.md` 与启动器同层。自检退出码 2 表示本地可用、联网条件未齐。便携包未做开发者签名，请核对发布来源和校验值，按设备安全要求使用。新开对话后即可试用。
 
 ## 2. 直接交材料，先看识别结果
 
@@ -56,7 +62,7 @@ https://github.com/carry18/thimple-refund/tree/main/skills/thimple-refund
 | 中断后继续 | 读取上次进度，先核实网页上已完成的操作，再从断点继续。不要重传或重复建单。 |
 | 替换附件并流转 | 先核对原单、新旧双表和接收人。只替换我指定的附件，流转前等我明确确认，流转后回读状态。 |
 
-**第一次联网**需要 Chrome、图形桌面和学校系统访问权限。让 Agent 在本机打开账号配置文件，由本人填写并完成二次认证。凭据以明文保存在本机，请勿把密码、会话、票据或日志发到公开仓库。
+**第一次联网**需要 Chrome、图形桌面和学校系统访问权限。让 Agent 用启动器加 `configure` 打开本机的 `~/.thimple-refund/.env`，由本人填写并完成二次认证。凭据以明文保存在本机，请勿把密码、会话、票据或日志发到公开仓库。
 
 **付款和流转**需要单独核对。C 表对私费用按类别归并到代表人名下，默认取已核实的下一级流转人，系统仍按实际支付计划打款。对公开户行和账号分别核验。首次新增往来单位保存前、单据流转前均需本人明确确认。常规流程停在提交前。
 
