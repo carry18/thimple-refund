@@ -103,6 +103,34 @@ jobs:
       - name: Verify and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: |
+            ## 一键安装
+
+            把下面整段复制给支持本地 Skills、能联网并操作本机文件和终端的 Agent。它会自动选包，无需手动下载。
+
+            ```text
+            请帮我安装 thimple-refund。自动识别系统和处理器架构，从
+            https://github.com/carry18/thimple-refund/releases/latest
+            下载匹配的开箱即用版，核对 SHA256.txt，完整解压到当前 Agent 的用户级 Skills 目录。
+            用内置启动器做本地自检，不安装全局依赖，不登录、不上传。
+            已有同名版本时先问我，保留配置和进度。没有匹配的包时，请说明源码版所需的环境。
+            ```
+
+            ## 版本选择
+
+            **同一版本的报销功能相同，区别在于运行环境。** 开箱即用版已内置依赖，源码版需要另行配置。两者都是供 Agent 调用的 Skill，不能当作独立桌面应用使用。
+
+            | 版本 | 适用设备 | 下载文件与启动方式 |
+            |---|---|---|
+            | Mac 开箱即用版 | Apple 芯片 Mac（M 系列） | `-Mac-arm64.zip`，运行 `./run.command` |
+            | Windows 开箱即用版 | Windows 10/11，Intel 或 AMD 64 位 | `-Windows-x64.zip`，运行 `.\run.cmd` |
+            | 源码版 | 开发者、Intel Mac、Linux 等其他平台 | `thimple-refund-${{ github.ref_name }}.zip`，需自行配置依赖 |
+
+            开箱即用版内置 Node.js、Python、Playwright、PDF 工具、中英文 OCR 和 Excel 依赖。本地预检和制表无需登录。**网页操作仍需本机 Google Chrome、学校系统访问权限和本人账号。**
+
+            安装本次发布的指定版本时，请在本页 Assets 中选包并对照 SHA256.txt 校验。上方提示词默认安装最新版。GitHub 自动生成的 Source code 包含整个仓库。
+
+            [使用指南](https://github.com/carry18/thimple-refund#readme)
         run: |
           sha256sum -c SHA256.txt
           zip="thimple-refund-$GITHUB_REF_NAME.zip"
@@ -112,6 +140,6 @@ jobs:
           sha256sum *.zip > SHA256.txt
           gh release create "$GITHUB_REF_NAME" *.zip SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "THimple Refund $GITHUB_REF_NAME" \
-            --notes "Apple 芯片 Mac 选 Mac-arm64，64 位 Windows 选 Windows-x64。二者已内置运行环境，解压后交给本地 Agent 使用。联网需 Chrome 和本人账号。$zip 是需另装依赖的源码包。[使用指南]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME#readme)" \
+            --title "THimple Refund $GITHUB_REF_NAME · Mac 和 Windows 开箱即用版及源码版" \
+            --notes "$RELEASE_NOTES" \
             --generate-notes

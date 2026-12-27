@@ -29,7 +29,7 @@ cp('portable/'+launcher,root/launcher)
 (root/launcher).chmod(0o755)
 skill=root/'SKILL.md'
 intro=f"""
-## 已配置的便携环境 · {target}
+## 开箱即用版 · {target}
 
 解压后直接使用，勿安装全局依赖。以下所有命令从 Skill 根目录执行，材料和输出使用绝对路径。
 把文中 node 脚本名、python3 脚本名统一换成 `{'.'+chr(92) if win else './'}{launcher} 脚本名`，脚本名相对 scripts 目录。

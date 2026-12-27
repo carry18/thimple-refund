@@ -6,29 +6,38 @@
 
 把手头的票据交给 Agent，先看人员和行程，再决定是否上传、填单或流转。适用于清华大学社会实践报销。
 
-## 1. 选版本，交给 Agent 安装
+## 1. 一键安装
 
-[打开最新版下载页](https://github.com/carry18/thimple-refund/releases/latest) → 展开 **Assets** → 按设备选一个 ZIP。也可以直接把下面的提示词发给能联网、读写本机文件并运行命令的 Agent。
-
-| 设备或用途 | 文件名结尾 | 运行环境 |
-|---|---|---|
-| Apple 芯片 Mac（M 系列） | `-Mac-arm64.zip` | 已配好，入口为 `./run.command` |
-| Windows 10/11，Intel 或 AMD 64 位 | `-Windows-x64.zip` | 已配好，入口为 `.\run.cmd` |
-| Intel Mac、Linux、其他平台或开发者 | 仅带版本号的 ZIP，如 `thimple-refund-v1.14.0.zip` | 源码版，需自行安装依赖，见[手动配置](docs/advanced.md) |
-
-便携包包含 Node.js、Python、Playwright、PDF 读取和渲染、中英文 OCR、Excel 依赖及 B、C 表模板。**解压后即可本地预检和制表，无需登录或下载依赖。** 网页操作另需本机 Google Chrome 和学校账号。GitHub 自动生成的 Source code 包是整个仓库。
+把下面整段复制给支持本地 Skills、能联网并操作本机文件和终端的 Agent。它会自动选包，无需手动下载。
 
 ```text
-请安装 thimple-refund。识别我的操作系统和处理器架构，优先使用我提供的匹配便携包，
-否则从 https://github.com/carry18/thimple-refund/releases/latest 下载对应的 Mac-arm64 或 Windows-x64 ZIP。
-用同一发布页的 SHA256.txt 核对下载文件。若平台不匹配，请告诉我源码版所需的依赖。
-将完整的 thimple-refund 文件夹放入当前 Agent 的用户级 Skills 目录，保留执行权限。
-已有同名版本时先问我，保留配置和批次进度。
-在便携包根目录运行 run.command 或 run.cmd 自检，使用内置环境，不安装全局依赖。
-只验证本地模式，不登录、不上传、不索要密码。
+请帮我安装 thimple-refund。自动识别系统和处理器架构，从
+https://github.com/carry18/thimple-refund/releases/latest
+下载匹配的开箱即用版，核对 SHA256.txt，完整解压到当前 Agent 的用户级 Skills 目录。
+用内置启动器做本地自检，不安装全局依赖，不登录、不上传。
+已有同名版本时先问我，保留配置和进度。没有匹配的包时，请说明源码版所需的环境。
 ```
 
-手动安装时保留整个目录，确保 `SKILL.md` 与启动器同层。自检退出码 2 表示本地可用、联网条件未齐。便携包未做开发者签名，请核对发布来源和校验值，按设备安全要求使用。新开对话后即可试用。
+自检显示“本地模式可用”后，新开对话即可试用。退出码 2 表示本地可用、联网条件尚未齐备。
+
+**同一版本的报销功能相同，区别在于运行环境。** 开箱即用版已内置依赖，源码版需要另行配置。两者都是供 Agent 调用的 Skill，不能当作独立桌面应用使用。
+
+开箱即用版内置 Node.js、Python、Playwright、PDF 工具、中英文 OCR 和 Excel 依赖。本地预检和制表无需登录。**网页操作仍需本机 Google Chrome、学校系统访问权限和本人账号。**
+
+<details>
+<summary>手动下载与版本选择</summary>
+
+在[最新发布页](https://github.com/carry18/thimple-refund/releases/latest)展开 Assets，按设备选择一个 ZIP。
+
+| 版本 | 适用设备 | 下载文件与启动方式 |
+|---|---|---|
+| Mac 开箱即用版 | Apple 芯片 Mac（M 系列） | `-Mac-arm64.zip`，运行 `./run.command` |
+| Windows 开箱即用版 | Windows 10/11，Intel 或 AMD 64 位 | `-Windows-x64.zip`，运行 `.\run.cmd` |
+| 源码版 | 开发者、Intel Mac、Linux 等其他平台 | `thimple-refund-版本号.zip`，需自行配置依赖 |
+
+完整解压后保留整个目录，确保 `SKILL.md` 与启动器同层。开箱即用版未做开发者签名，请核对发布来源和校验值。GitHub 自动生成的 Source code 包含整个仓库。详见[手动配置](docs/advanced.md)。
+
+</details>
 
 ## 2. 直接交材料，先看识别结果
 
@@ -70,4 +79,4 @@
 
 - [手动安装、账号配置和命令行](docs/advanced.md)
 - [七阶段与断点续办](skills/thimple-refund/resources/knowledge/10-workflow.md) · [双表填写](skills/thimple-refund/resources/knowledge/ref-forms.md) · [往来单位](skills/thimple-refund/resources/knowledge/09-corporate-payee.md) · [附件与流转](skills/thimple-refund/resources/knowledge/11-transfer.md)
-- [历史便携版说明](docs/portable-v1.6.1.md)
+- [历史版本说明（v1.6.1）](docs/portable-v1.6.1.md)

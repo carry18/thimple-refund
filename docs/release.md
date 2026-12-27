@@ -23,4 +23,6 @@ git push origin "$tag"
 
 在 Actions 中点 **Run workflow** 可先试打包，结果保留 7 天。网络问题可重跑原标签的失败任务。需要修改代码时请用新的补丁版本，避免移动已发布标签。
 
-便携版额外在 Apple 芯片 Mac 和 Windows x64 上分别构建，复用仓库根目录锁定的 PDF、OCR 和 Playwright 依赖。两个原生任务均需通过解压后的离线测试。发布时上传三个 ZIP 和一份 SHA256.txt。
+开箱即用版额外在 Apple 芯片 Mac 和 Windows x64 上分别构建，复用仓库根目录锁定的 PDF、OCR 和 Playwright 依赖。两个原生任务均需通过解压后的离线测试。发布时上传三个 ZIP 和一份 SHA256.txt。
+
+自动发布说明在 `.github/workflows/release.yml` 的 `RELEASE_NOTES` 中维护，包含一键安装提示词、平台选择和环境要求。**同一版本的报销功能相同，区别在于运行环境。** 开箱即用版已内置依赖，源码版需要另行配置。两者都是供 Agent 调用的 Skill，不能当作独立桌面应用使用。

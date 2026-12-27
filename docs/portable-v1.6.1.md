@@ -1,4 +1,4 @@
-# THimple Refund v1.6.1 便携版归档
+# THimple Refund v1.6.1 开箱即用版归档
 
 [返回当前使用指南](../README.md)
 
@@ -39,7 +39,7 @@ Windows 和 Mac 均优先尝试 Chrome，启动失败时依次尝试 Edge 和本
 
 ## 维护者
 
-旧便携版源码入口为 [SKILL.md](../SKILL.md)，自动化流程在 [skill.mjs](../skill.mjs)，登录与草稿会话在 [session.mjs](../session.mjs)。在 Apple 芯片 Mac 上用 Python 3 和 npm 执行以下构建命令。构建时需要下载官方 Node 运行时和 npm 依赖，安装发布包的用户无需执行。
+旧开箱即用版源码入口为 [SKILL.md](../SKILL.md)，自动化流程在 [skill.mjs](../skill.mjs)，登录与草稿会话在 [session.mjs](../session.mjs)。在 Apple 芯片 Mac 上用 Python 3 和 npm 执行以下构建命令。构建时需要下载官方 Node 运行时和 npm 依赖，安装发布包的用户无需执行。
 
 ```sh
 npm ci --ignore-scripts --force --no-audit --no-fund
