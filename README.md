@@ -4,9 +4,25 @@
 
 清华大学社会实践报销助手。先在本机识别票据，按人列出行程和缺件。核对后可以上传票夹、续办差旅草稿、生成 B 决算表和 C 报销表，并在暂存后回读核验。
 
-**新版 v1.13.0 请安装 [skills/thimple-refund](skills/thimple-refund/)**。仓库根目录的同名 Skill 和 [便携版](#旧便携版) 使用另一套入口和配置。想用七阶段续办和双表功能，请按下面的源码版步骤安装。
+## 1. 让 Agent 自动安装
 
-## 1. 安装到 Codex
+把下面整段复制到 Codex 或其他能联网、操作本机文件和终端的 Agent 中。无需手动下载仓库。
+
+```text
+请直接帮我安装 thimple-refund，使用这个新版 Skill 子目录：
+https://github.com/carry18/thimple-refund/tree/main/skills/thimple-refund
+
+在 Codex 中优先使用 $skill-installer，其他 Agent 请安装到自己的用户级 Skills 目录。
+如果已有同名 Skill，先检查版本，保留配置和数据，覆盖前问我。
+请按本机系统补齐依赖，在 scripts 目录运行 npm ci 和 npm run doctor。
+确保新对话也能调用所需工具。只需验证本地预检可用，不登录、不上传、不索要密码。
+最后告诉我安装结果、缺少的依赖，以及如何开始第一次预检。
+```
+
+看到 **本地模式可用** 后，新开对话，选中材料文件夹，按第 2 步试用。未配置账号时浏览器模式会提示缺项，不影响本地预检。
+
+<details>
+<summary>自动安装遇到问题？展开查看 macOS 手动安装步骤</summary>
 
 以下以 macOS、Homebrew 和 Codex 默认目录为例。需要 Git、Node.js 22（含 npm）、Python 3、unzip。联网操作还需要 Chrome、图形桌面和学校报销系统访问权限。
 
@@ -44,6 +60,8 @@ cd "$HOME/.codex/skills/thimple-refund/scripts" && npm run doctor
 
 > 新终端需要重新激活虚拟环境。若 Codex 内找不到依赖，请让它在同一条终端命令中先执行上面的 `export PATH` 和 `source`，再运行自检和脚本。
 
+</details>
+
 ## 2. 先试一次本地预检
 
 每个支队用独立文件夹。解压后将原始发票 PDF、住宿水单、支付凭证和说明放进“材料”。有名单时建议放一份含“姓名”列的 Excel。批次配置和输出都放在材料目录外。
@@ -66,7 +84,9 @@ cd "$HOME/.codex/skills/thimple-refund/scripts" && npm run doctor
 
 ## 3. 需要联网时再配置账号
 
-仅在可信个人设备上执行。下列命令保留已有配置，用本地编辑器打开文件。
+可以让 Agent 打开安装目录下的 `scripts/.env` 供你在本机填写，文件不存在时从 `.env.example` 复制。请勿让 Agent 在对话中显示文件内容。
+
+若使用 macOS 和 Codex 默认目录，也可在可信个人设备上手动操作。下列命令保留已有配置，用本地编辑器打开文件。
 
 ```bash
 cd "$HOME/.codex/skills/thimple-refund/scripts" &&
