@@ -1,0 +1,24 @@
+# 发布新版 Skill
+
+首次配置之后，无需手动打包。先更新 `skills/thimple-refund/scripts/package.json` 和 `package-lock.json` 的版本，检查 Skill 说明及测试，提交并推送到 main。例如在仓库根目录准备 1.13.1 版本时运行以下命令。
+
+```bash
+(cd skills/thimple-refund/scripts && npm version 1.13.1 --no-git-tag-version)
+git add skills/thimple-refund/scripts/package{,-lock}.json
+git commit -m "准备发布 v1.13.1"
+git push origin main
+```
+
+确认当前提交是要发布的版本后，在仓库根目录推送一个新标签。
+
+```bash
+tag="v$(node -p "require('./skills/thimple-refund/scripts/package.json').version")"
+git tag -a "$tag" -m "THimple Refund $tag"
+git push origin "$tag"
+```
+
+[Release Skill](https://github.com/carry18/thimple-refund/actions/workflows/release.yml) 仅在新建并推送形如 `v1.13.1` 的正式版本标签时发布。版本必须与 package.json 一致。仅推送分支、预发布标签或手动运行均不会发布。
+
+工作流只打包该提交下的 `skills/thimple-refund`，检查模板与常见本机状态文件，在解压目录运行离线测试。通过后创建 [GitHub Release](https://github.com/carry18/thimple-refund/releases)，附带版本化 ZIP、SHA256.txt 和自动生成的更新说明。无需配置个人令牌。
+
+在 Actions 中点 **Run workflow** 可先试打包，结果保留 7 天。网络问题可重跑原标签的失败任务。需要修改代码时请用新的补丁版本，避免移动已发布标签。

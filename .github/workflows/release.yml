@@ -1,0 +1,84 @@
+name: Release Skill
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check version and package tracked Skill files
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./skills/thimple-refund/scripts/package.json').version")"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::Expected $tag from scripts/package.json, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          mkdir dist-release
+          zip="thimple-refund-$tag.zip"
+          git archive --format=zip -o "dist-release/$zip" HEAD:skills thimple-refund
+          cd dist-release
+          sha256sum "$zip" > SHA256.txt
+          unzip -q "$zip" -d "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check/thimple-refund"
+          test -s SKILL.md
+          test -s resources/templates/TWF0102-settlement.xlsx
+          test -s resources/templates/TWF0103-reimbursement.xlsx
+          if find . \( -name '.env' -o -name '.env.*' ! -name '.env.example' -o -name auth.json -o -name workflow-state.json -o -name node_modules \) -print -quit | grep -q .; then
+            echo "::error::Unexpected local state in archive"
+            exit 1
+          fi
+      - name: Test unpacked Skill
+        run: |
+          cd "$RUNNER_TEMP/check/thimple-refund/scripts"
+          python3 -m pip install openpyxl requests
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-release
+          path: dist-release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: skill-release
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256.txt
+          zip="thimple-refund-$GITHUB_REF_NAME.zip"
+          test -s "$zip"
+          gh release create "$GITHUB_REF_NAME" "$zip" SHA256.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "THimple Refund $GITHUB_REF_NAME" \
+            --notes "下载 $zip 交给支持本地 Skills 的 Agent 安装。包内含脚本和模板，运行依赖需另装。[使用指南]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME#readme)" \
+            --generate-notes

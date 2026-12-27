@@ -6,7 +6,7 @@
 
 把手头的票据交给 Agent，先看人员和行程，再决定是否上传、填单或流转。适用于清华大学社会实践报销。
 
-**v1.13.0** · [下载 Skill 包](https://github.com/carry18/thimple-refund/releases/download/v1.13.0/thimple-refund-v1.13.0.zip) · [更新说明](https://github.com/carry18/thimple-refund/releases/tag/v1.13.0)
+[下载最新版 Skill 包及查看更新说明](https://github.com/carry18/thimple-refund/releases/latest) · [发布指南](docs/release.md)
 
 ## 1. 让 Agent 安装
 
@@ -14,7 +14,7 @@
 
 ```text
 请帮我安装 thimple-refund：
-https://github.com/carry18/thimple-refund/tree/v1.13.0/skills/thimple-refund
+https://github.com/carry18/thimple-refund/tree/main/skills/thimple-refund
 
 请识别当前 Agent 和操作系统，只安装链接指向的 Skill 子目录。
 优先使用你自己的安装工具和用户级 Skills 目录。若已有同名版本，保留配置，覆盖前问我。
