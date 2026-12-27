@@ -2,7 +2,7 @@
 cd "$(dirname "$0")" || exit 1
 node=./runtime/node
 if [ -f portable/universal.json ]; then
-  if [ "$(uname -s)" != Darwin ] || [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]; then
+  if [ "$(uname -s)" != Darwin ] || [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]; then
     echo "请在 Apple 芯片 Mac 上运行。Windows x64 请使用 run.cmd，其他平台请使用源码版。"
     exit 1
   fi
